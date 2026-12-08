@@ -1,0 +1,42 @@
+import json
+from pathlib import Path
+
+
+def load_materials(filepath: str) -> list[dict]:
+    path = Path(filepath)
+    with path.open("r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def filter_alternatives(
+    materials: list[dict], min_hardness: int = 0, min_salt_spray: int = 0
+) -> list[dict]:
+    return [
+        mat
+        for mat in materials
+        if mat["hardness_hv"] >= min_hardness
+        and mat["salt_spray_hours"] >= min_salt_spray
+    ]
+
+
+def main():
+    materials = load_materials("data/alternatives.json")
+    print("=== Cr(VI) Alternatives Explorer ===\n")
+
+    # Example filter: coatings with at least 400 HV hardness and 300 hours salt spray resistance
+    min_hv = 400
+    min_hours = 300
+
+    results = filter_alternatives(
+        materials, min_hardness=min_hv, min_salt_spray=min_hours
+    )
+
+    print(f"Found {len(results)} alternatives matching criteria (HV >= {min_hv}, Salt Spray >= {min_hours}h):\n")
+    for item in results:
+        print(f"- {item['name']} ({item['type']})")
+        print(f"  Hardness: {item['hardness_hv']} HV | Salt Spray: {item['salt_spray_hours']}h")
+        print(f"  Notes: {item['notes']}\n")
+
+
+if __name__ == "__main__":
+    main()
